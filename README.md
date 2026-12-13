@@ -11,7 +11,7 @@ For language-formatters-pre-commit-hooks: see [here](https://github.com/macisamu
 Add this to your `.pre-commit-config.yaml`
 
 ```yaml
- - repo: https://github.com/quantco/pre-commit-mirrors-language-formatters-pre-commit-hooks
+ - repo: https://github.com/danyeaw/pre-commit-mirrors-language-formatters-pre-commit-hooks
    rev: ''  # Use the sha / tag you want to point at
    hooks:
      - id: language-formatters-pre-commit-hooks-conda
