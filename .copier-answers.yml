@@ -1,0 +1,8 @@
+# This file is managed by Copier; DO NOT EDIT OR REMOVE.
+_commit: v0.2.0-5-geaea095
+_src_path: .
+conda_package: language-formatters-pre-commit-hooks
+description: This hook runs language-formatters-pre-commit-hooks.
+entry: language-formatters-pre-commit-hooks
+tool: language-formatters-pre-commit-hooks
+url: https://github.com/macisamuele/language-formatters-pre-commit-hooks

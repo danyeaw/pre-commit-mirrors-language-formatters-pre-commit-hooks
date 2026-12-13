@@ -1,0 +1,5 @@
+- id: language-formatters-pre-commit-hooks-conda
+  name: language-formatters-pre-commit-hooks-conda
+  description: 'This hook runs language-formatters-pre-commit-hooks.'
+  entry: language-formatters-pre-commit-hooks
+  language: conda

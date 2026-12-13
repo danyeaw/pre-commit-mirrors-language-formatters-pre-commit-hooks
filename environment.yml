@@ -1,0 +1,6 @@
+channels:
+  - conda-forge
+  - conda-pypi
+  - nodefaults
+dependencies:
+  - language-formatters-pre-commit-hooks=2.16.0
