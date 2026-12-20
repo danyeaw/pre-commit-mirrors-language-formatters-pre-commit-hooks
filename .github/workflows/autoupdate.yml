@@ -20,6 +20,10 @@ jobs:
         uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
         with:
           miniforge-version: latest
+      - name: Update conda
+        run: |
+          conda self update --all --yes
+          conda config --set solver rattler
       - name: Find latest version
         id: versions
         run: |
