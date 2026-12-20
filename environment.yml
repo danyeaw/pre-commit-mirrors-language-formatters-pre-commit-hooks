@@ -3,4 +3,4 @@ channels:
   - conda-pypi
   - nodefaults
 dependencies:
-  - language-formatters-pre-commit-hooks=2.16.0
+  - language-formatters-pre-commit-hooks=2.17.0
