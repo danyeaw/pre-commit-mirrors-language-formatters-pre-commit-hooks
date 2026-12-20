@@ -15,22 +15,22 @@ jobs:
       - name: Checkout branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run pre-commit-conda
-        uses: quantco/pre-commit-conda@v1
+        uses: quantco/pre-commit-conda@87cdb18304b3743b2304b03ccfd172284ccabbc3 # v1
   env:
     name: Test env
     runs-on: ubuntu-latest
     steps:
       - name: Checkout branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up pixi
-        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+      - name: Set up conda
+        uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
         with:
-          run-install: false
+          miniforge-version: latest
+      - name: Update conda
+        run: |
+          conda self update --all --yes
+          conda config --set solver rattler
       - name: Check that the environment is installable
         run: |
           workspace="$RUNNER_TEMP/check-env"
-          pixi init --channel conda-forge --platform linux-64 "$workspace"
-          # `nodefaults` is a conda only marker that pixi does not understand
-          yq 'del(.channels[] | select(. == "nodefaults"))' environment.yml > "$RUNNER_TEMP/environment.yml"
-          pixi import --manifest-path "$workspace/pixi.toml" --format conda-env --environment default "$RUNNER_TEMP/environment.yml"
-          pixi install --manifest-path "$workspace/pixi.toml"
+          conda env create --prefix "$workspace" --file environment.yml

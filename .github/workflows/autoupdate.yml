@@ -16,22 +16,27 @@ jobs:
     steps:
       - name: Checkout branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up pixi
-        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+      - name: Set up conda
+        uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
         with:
-          run-install: false
+          miniforge-version: latest
+      - name: Update conda
+        run: |
+          conda self update --all --yes
+          conda config --set solver rattler
       - name: Find latest version
         id: versions
         run: |
-          pkgname="$(yq '.dependencies[0]' environment.yml | grep -Eio '[a-z0-9_-]+' | head -n 1)"
-          old_version="$(yq '.dependencies[0]' environment.yml | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n 1)"
-          new_version="$(pixi search --channel conda-pypi --platform linux-64 --json "$pkgname" | jq -r '[.[][] | .version] | unique_by(split(".") | map(tonumber? // 0)) | last')"
+          pkgname="$(grep -Eo '^\s*- [a-z0-9_-]+' environment.yml | head -n 1 | sed 's/^[[:space:]]*- //')"
+          old_version="$(grep -Eo '[0-9]+(\.[0-9]+)+' environment.yml | head -n 1)"
+          new_version="$(conda search -c conda-pypi --json "$pkgname" \
+            | jq -r --arg pkg "$pkgname" '.[$pkg] | map(.version) | sort_by(split(".") | map(tonumber? // 0)) | last')"
           if [[ -z "$old_version" ]]; then
             echo "Could not determine the current version of $pkgname in environment.yml"
             exit 1
           fi
           if [[ -z "$new_version" || "$new_version" == "null" ]]; then
-            echo "Could not determine the latest version of $pkgname on conda-forge"
+            echo "Could not determine the latest version of $pkgname on conda-pypi"
             exit 1
           fi
           if [[ "$new_version" != "$old_version" ]]; then
@@ -45,7 +50,7 @@ jobs:
           commit-message: "Update ${{ steps.versions.outputs.pkgname }} to ${{ steps.versions.outputs.new-version }}"
           title: "Update ${{ steps.versions.outputs.pkgname }} to ${{ steps.versions.outputs.new-version }}"
           body: |
-            A new release of ${{ steps.versions.outputs.pkgname }} was detected on conda-forge.
+            A new release of ${{ steps.versions.outputs.pkgname }} was detected on conda-pypi.
 
             This PR updates ${{ steps.versions.outputs.pkgname }} to version ${{ steps.versions.outputs.new-version }} and will push a tag on merge automatically.
           branch: v${{ steps.versions.outputs.new-version }}
